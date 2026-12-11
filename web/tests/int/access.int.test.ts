@@ -94,5 +94,14 @@ describe('roles', () => {
     await expect(payload.find({ collection: 'users', overrideAccess: false })).rejects.toThrow()
   })
 
-  test.todo('caseworker cannot update pages (enabled in Task 4)')
+  test('caseworker cannot update pages', async () => {
+    const cw = await createUser('caseworker')
+    const page = await payload.create({
+      collection: 'pages',
+      data: { title: 'T', slug: `t-${Date.now()}`, _status: 'published' } as any,
+    })
+    await expect(
+      payload.update({ collection: 'pages', id: page.id, data: { title: 'X' } as any, user: cw, overrideAccess: false }),
+    ).rejects.toThrow()
+  })
 })

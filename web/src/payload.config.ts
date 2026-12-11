@@ -1,4 +1,4 @@
-﻿import { postgresAdapter } from '@payloadcms/db-postgres'
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
@@ -9,6 +9,10 @@ import sharp from 'sharp'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { Pillars } from './collections/Pillars'
+import { FAQs } from './collections/FAQs'
+import { Team } from './collections/Team'
+import { Posts } from './collections/Posts'
 import { ContactSettings } from './globals/ContactSettings'
 import { Header } from './globals/Header'
 import { Footer } from './globals/Footer'
@@ -26,7 +30,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Pages, Media, Users],
+  collections: [Pages, Posts, Pillars, FAQs, Team, Media, Users],
   globals: [ContactSettings, Header, Footer, Donation, SEO],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
