@@ -67,18 +67,30 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    pages: Page;
+    posts: Post;
+    pillars: Pillar;
+    faqs: Faq;
+    team: Team;
     media: Media;
+    users: User;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    pillars: PillarsSelect<false> | PillarsSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    team: TeamSelect<false> | TeamSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -87,15 +99,33 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'contact-settings': ContactSetting;
+    header: Header;
+    footer: Footer;
+    donation: Donation;
+    seo: Seo;
+  };
+  globalsSelect: {
+    'contact-settings': ContactSettingsSelect<false> | ContactSettingsSelect<true>;
+    header: HeaderSelect<false> | HeaderSelect<true>;
+    footer: FooterSelect<false> | FooterSelect<true>;
+    donation: DonationSelect<false> | DonationSelect<true>;
+    seo: SeoSelect<false> | SeoSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -118,11 +148,545 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Every page of the website. Add, remove and reorder sections; press "Publish" when you are happy.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  /**
+   * The page name, e.g. "Get support".
+   */
+  title: string;
+  /**
+   * The end of the web address. "home" is the front page. Filled in for you from the title.
+   */
+  slug: string;
+  /**
+   * The sections of this page, top to bottom. Drag to reorder.
+   */
+  layout?:
+    | (
+        | {
+            /**
+             * Large, gentle headline, e.g. "You are not alone."
+             */
+            heading: string;
+            /**
+             * One or two warm sentences.
+             */
+            subheading?: string | null;
+            showContactOptions?: boolean | null;
+            /**
+             * A short reassurance, e.g. "Whatever you share stays confidential."
+             */
+            confidentialityLine?: string | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * A sentence or two under the title (optional).
+             */
+            intro?: string | null;
+            showHours?: boolean | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactOptions';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * A sentence or two under the title (optional).
+             */
+            intro?: string | null;
+            items?:
+              | {
+                  title: string;
+                  body?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * A sentence or two under the title (optional).
+             */
+            intro?: string | null;
+            /**
+             * Leave empty to show all pillars in their set order.
+             */
+            pillars?: (number | Pillar)[] | null;
+            detailed?: boolean | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pillarsGrid';
+          }
+        | {
+            /**
+             * A title above the text (optional)
+             */
+            heading?: string | null;
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            body?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            /**
+             * A calm, hopeful image.
+             */
+            image?: (number | null) | Media;
+            imageSide?: ('left' | 'right') | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageText';
+          }
+        | {
+            text: string;
+            /**
+             * Who said it (optional). Never use a survivor’s real name without consent.
+             */
+            attribution?: string | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'quote';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * A sentence or two under the title (optional).
+             */
+            intro?: string | null;
+            items?:
+              | {
+                  title: string;
+                  body?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'values';
+          }
+        | {
+            heading: string;
+            body?: string | null;
+            buttons?:
+              | {
+                  /**
+                   * The words people see
+                   */
+                  label: string;
+                  type?: ('page' | 'url') | null;
+                  page?: (number | null) | Page;
+                  /**
+                   * e.g. /news or https://…
+                   */
+                  url?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ctaBand';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * Which group of questions to show.
+             */
+            category?: ('support' | 'involved' | 'general') | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faqList';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * A sentence or two under the title (optional).
+             */
+            intro?: string | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'teamGrid';
+          }
+        | {
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'donateDetails';
+          }
+        | {
+            formType: 'survivor' | 'volunteer' | 'partner' | 'general';
+            /**
+             * The title of this section
+             */
+            heading?: string | null;
+            /**
+             * A sentence or two under the title (optional).
+             */
+            intro?: string | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'form';
+          }
+        | {
+            style?: ('waterLines' | 'butterfly') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'divider';
+          }
+        | {
+            heading?: string | null;
+            /**
+             * The emergency numbers from "Contact details & hours" are shown underneath.
+             */
+            body?: string | null;
+            /**
+             * The colour behind this section.
+             */
+            background: 'white' | 'lilac' | 'navy';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'emergencyNotice';
+          }
+      )[]
+    | null;
+  /**
+   * How this page appears in Google and when shared. Leave empty to use the defaults.
+   */
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Our areas of support. They appear on the home page and on "How we help".
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pillars".
+ */
+export interface Pillar {
+  id: number;
+  name: string;
+  icon: 'heart' | 'mind' | 'scales' | 'community';
+  /**
+   * One or two sentences for the card.
+   */
+  summary: string;
+  /**
+   * The fuller explanation, shown on "How we help".
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  offers?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Lower numbers show first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Photos and images used on the website. Please choose calm, hopeful images — never images of distress.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image for someone who can't see it, e.g. "Sunlight on a calm river".
+   */
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    hero?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  /**
+   * Filled in for you from the title.
+   */
+  slug: string;
+  publishedDate?: string | null;
+  /**
+   * A short summary for the news list.
+   */
+  excerpt?: string | null;
+  /**
+   * A calm, hopeful image (optional).
+   */
+  cover?: (number | null) | Media;
+  /**
+   * Shown before the story so readers can choose, e.g. 'mentions of abuse'. Add one whenever a story touches on difficult experiences.
+   */
+  contentNote?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Common questions. Each one appears wherever a page shows its group.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  answer: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  category: 'support' | 'involved' | 'general';
+  /**
+   * Lower numbers show first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team".
+ */
+export interface Team {
+  id: number;
+  name: string;
+  /**
+   * e.g. "Legal Advocate"
+   */
+  role?: string | null;
+  /**
+   * Optional. Only with the person’s permission.
+   */
+  photo?: (number | null) | Media;
+  bio?: string | null;
+  /**
+   * Lower numbers show first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People who can log in to this portal.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * How this person is shown in the portal, e.g. "Ada".
+   */
+  name?: string | null;
+  /**
+   * Decides what this person can see and change. Only an Admin can change this.
+   */
+  role: 'admin' | 'editor' | 'caseworker';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,25 +709,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -181,18 +726,130 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'schedulePublish';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'pillars';
+        value: number | Pillar;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'team';
+        value: number | Team;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -238,9 +895,308 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  layout?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              heading?: T;
+              subheading?: T;
+              showContactOptions?: T;
+              confidentialityLine?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        contactOptions?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              showHours?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        pillarsGrid?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              pillars?: T;
+              detailed?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              heading?: T;
+              content?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        imageText?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              image?: T;
+              imageSide?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        quote?:
+          | T
+          | {
+              text?: T;
+              attribution?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        values?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    id?: T;
+                  };
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ctaBand?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              buttons?:
+                | T
+                | {
+                    label?: T;
+                    type?: T;
+                    page?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faqList?:
+          | T
+          | {
+              heading?: T;
+              category?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        teamGrid?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        donateDetails?:
+          | T
+          | {
+              heading?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        form?:
+          | T
+          | {
+              formType?: T;
+              heading?: T;
+              intro?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+        divider?:
+          | T
+          | {
+              style?: T;
+              id?: T;
+              blockName?: T;
+            };
+        emergencyNotice?:
+          | T
+          | {
+              heading?: T;
+              body?: T;
+              background?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  publishedDate?: T;
+  excerpt?: T;
+  cover?: T;
+  contentNote?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pillars_select".
+ */
+export interface PillarsSelect<T extends boolean = true> {
+  name?: T;
+  icon?: T;
+  summary?: T;
+  description?: T;
+  offers?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  category?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team_select".
+ */
+export interface TeamSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  photo?: T;
+  bio?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -261,29 +1217,42 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -318,6 +1287,312 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Change these once and they update everywhere on the website. Leave a box empty to hide that option.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-settings".
+ */
+export interface ContactSetting {
+  id: number;
+  /**
+   * Include the country code, e.g. +234 803 000 0000.
+   */
+  whatsapp?: string | null;
+  /**
+   * The number survivors can call, e.g. +234 803 000 0000.
+   */
+  phone?: string | null;
+  /**
+   * e.g. hello@deartamar.org
+   */
+  email?: string | null;
+  /**
+   * Plain words, e.g. "Monday to Friday, 9am to 5pm. Messages answered within one working day."
+   */
+  hours?: string | null;
+  /**
+   * Shown in the footer and on Get support for anyone in immediate danger.
+   */
+  emergencyNumbers?:
+    | {
+        /**
+         * e.g. "Police"
+         */
+        label: string;
+        number: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only add this if it is safe to share publicly.
+   */
+  address?: string | null;
+  socials?:
+    | {
+        platform: 'Instagram' | 'Facebook' | 'X' | 'LinkedIn' | 'YouTube' | 'TikTok';
+        /**
+         * The full web address
+         */
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The menu at the top of every page, and the "Leave this site" button.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header".
+ */
+export interface Header {
+  id: number;
+  /**
+   * Drag to reorder. Keep it short — five or six items is plenty.
+   */
+  navItems?:
+    | {
+        /**
+         * The words people see
+         */
+        label: string;
+        type?: ('page' | 'url') | null;
+        page?: (number | null) | Page;
+        /**
+         * e.g. /news or https://…
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The words on the quick-exit button.
+   */
+  quickExitLabel: string;
+  /**
+   * Where the quick-exit button takes someone. Choose an ordinary, everyday website (weather, news).
+   */
+  quickExitUrl: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The navy section at the bottom of every page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer".
+ */
+export interface Footer {
+  id: number;
+  /**
+   * One or two sentences under the logo.
+   */
+  blurb?: string | null;
+  columns?:
+    | {
+        heading: string;
+        links?:
+          | {
+              /**
+               * The words people see
+               */
+              label: string;
+              type?: ('page' | 'url') | null;
+              page?: (number | null) | Page;
+              /**
+               * e.g. /news or https://…
+               */
+              url?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shown in elegant italic type.
+   */
+  motto?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Shown wherever a page has a "Donate details" section.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donation".
+ */
+export interface Donation {
+  id: number;
+  intro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * One line each, e.g. "Bank" → "First Bank".
+   */
+  bankDetails?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  otherWays?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * How the website appears in Google and when a link is shared on WhatsApp or social media.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo".
+ */
+export interface Seo {
+  id: number;
+  siteTitle?: string | null;
+  /**
+   * One or two sentences, under 160 characters.
+   */
+  description?: string | null;
+  /**
+   * Shown when a link is shared. Best size: 1200 × 630.
+   */
+  shareImage?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-settings_select".
+ */
+export interface ContactSettingsSelect<T extends boolean = true> {
+  whatsapp?: T;
+  phone?: T;
+  email?: T;
+  hours?: T;
+  emergencyNumbers?:
+    | T
+    | {
+        label?: T;
+        number?: T;
+        id?: T;
+      };
+  address?: T;
+  socials?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header_select".
+ */
+export interface HeaderSelect<T extends boolean = true> {
+  navItems?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        page?: T;
+        url?: T;
+        id?: T;
+      };
+  quickExitLabel?: T;
+  quickExitUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  blurb?: T;
+  columns?:
+    | T
+    | {
+        heading?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              type?: T;
+              page?: T;
+              url?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  motto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donation_select".
+ */
+export interface DonationSelect<T extends boolean = true> {
+  intro?: T;
+  bankDetails?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  otherWays?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo_select".
+ */
+export interface SeoSelect<T extends boolean = true> {
+  siteTitle?: T;
+  description?: T;
+  shareImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
@@ -326,6 +1601,31 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
