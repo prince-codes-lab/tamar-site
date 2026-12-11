@@ -1,8 +1,20 @@
-// Replaced in Task 6 by the block-rendered "home" page.
-export default function HomePage() {
-  return (
-    <section className="mx-auto max-w-6xl px-6 py-24">
-      <h1 className="text-5xl">You are not alone.</h1>
-    </section>
-  )
+import type { Metadata } from 'next'
+import { draftMode } from 'next/headers'
+import { notFound } from 'next/navigation'
+import { getPageBySlug } from '@/lib/getPageData'
+import { PageView } from '@/components/PageView'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPageBySlug('home')
+  return {
+    ...(page?.meta?.title ? { title: { absolute: page.meta.title } } : {}),
+    ...(page?.meta?.description ? { description: page.meta.description } : {}),
+  }
+}
+
+export default async function HomePage() {
+  const { isEnabled: draft } = await draftMode()
+  const page = await getPageBySlug('home', draft)
+  if (!page) notFound()
+  return <PageView page={page} />
 }

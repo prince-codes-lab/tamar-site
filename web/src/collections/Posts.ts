@@ -12,7 +12,7 @@ export const Posts: CollectionConfig = {
     useAsTitle: 'title',
     group: 'Website',
     defaultColumns: ['title', 'publishedDate', '_status'],
-    livePreview: { url: ({ data }) => `${siteUrl()}/news/${data?.slug ?? ''}?preview=1` },
+    livePreview: { url: ({ data }) => `${siteUrl()}/next/preview?path=${encodeURIComponent(`/news/${data?.slug ?? ''}`)}` },
   },
   defaultSort: '-publishedDate',
   access: { read: readPublishedOrStaff, create: staffOnly, update: staffOnly, delete: staffOnly },

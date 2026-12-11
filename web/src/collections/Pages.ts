@@ -16,8 +16,8 @@ export const Pages: CollectionConfig = {
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     description:
       'Every page of the website. Add, remove and reorder sections; press "Publish" when you are happy.',
-    livePreview: { url: ({ data }) => `${siteUrl()}${pagePath(data?.slug as string)}?preview=1` },
-    preview: (doc) => `${siteUrl()}${pagePath(doc?.slug as string)}?preview=1`,
+    livePreview: { url: ({ data }) => `${siteUrl()}/next/preview?path=${encodeURIComponent(pagePath(data?.slug as string))}` },
+    preview: (doc) => `${siteUrl()}/next/preview?path=${encodeURIComponent(pagePath(doc?.slug as string))}`,
   },
   access: { read: readPublishedOrStaff, create: staffOnly, update: staffOnly, delete: staffOnly },
   versions: { drafts: { schedulePublish: true, autosave: { interval: 1500 } }, maxPerDoc: 25 },
