@@ -35,6 +35,16 @@ test('public pages load in one request (no client-hint retry), the portal keeps 
   expect(admin.headers()['accept-ch']).toContain('Sec-CH-Prefers-Color-Scheme')
 })
 
+test('every response carries privacy and safety headers', async ({ request }) => {
+  for (const path of ['/', '/get-support', '/brand/og-default.png']) {
+    const h = (await request.get(path)).headers()
+    expect(h['referrer-policy'], path).toBe('no-referrer')
+    expect(h['x-content-type-options'], path).toBe('nosniff')
+    expect(h['x-frame-options'], path).toBe('SAMEORIGIN')
+    expect(h['permissions-policy'], path).toContain('camera=()')
+  }
+})
+
 test('home has a social image, a branded title and the icon', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle(/Dear Tamar$/)
