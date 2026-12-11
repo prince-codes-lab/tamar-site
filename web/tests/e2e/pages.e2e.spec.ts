@@ -34,7 +34,7 @@ test('blank WhatsApp hides only that card', async ({ page }) => {
 })
 
 test('post with content note shows it before the body', async ({ page }) => {
-  await page.goto('/news/seed-story-with-note')
+  await page.goto('/news/a-letter-to-every-tamar')
   await expect(page.getByText(/^Content note:/)).toBeVisible()
 })
 
