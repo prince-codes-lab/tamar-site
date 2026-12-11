@@ -1,0 +1,86 @@
+/* Dear Tamar portal: calm, brand-coloured, easy to read. */
+:root {
+  --dt-navy: #0d1f4c;
+  --dt-lilac: #c8b8e8;
+  --dt-lilac-20: #f4f1fa;
+  --dt-gold: #c9933a;
+}
+
+.dt-dashboard {
+  margin-bottom: 2.5rem;
+
+  &__hello {
+    font-family: Georgia, 'Playfair Display', serif;
+    font-weight: 500;
+    font-size: 1.9rem;
+    color: var(--theme-text);
+    margin: 0 0 1.25rem;
+  }
+
+  &__grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+.dt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.25rem 1.4rem;
+  border-radius: 16px;
+  background: var(--dt-lilac-20);
+  color: var(--dt-navy);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: border-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--dt-navy);
+  }
+
+  &__title {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  &__body {
+    font-size: 0.95rem;
+    opacity: 0.85;
+  }
+
+  &--emphasis {
+    background: var(--dt-navy);
+    color: #fff;
+  }
+}
+
+html[data-theme='dark'] .dt-card:not(.dt-card--emphasis) {
+  background: #1d2a4d;
+  color: #fff;
+}
+
+.dt-help {
+  max-width: 760px;
+  padding-bottom: 4rem;
+  line-height: 1.7;
+  font-size: 1.05rem;
+
+  h1 {
+    font-family: Georgia, 'Playfair Display', serif;
+    font-weight: 500;
+  }
+  h2 {
+    margin-top: 2.2rem;
+    font-size: 1.35rem;
+  }
+  li + li {
+    margin-top: 0.4rem;
+  }
+}

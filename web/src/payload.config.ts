@@ -31,6 +31,22 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    meta: {
+      titleSuffix: ' — Dear Tamar',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/dear-tamar-icon.svg' }],
+    },
+    components: {
+      graphics: { Logo: '/admin/Logo', Icon: '/admin/Icon' },
+      beforeDashboard: ['/admin/Dashboard'],
+      views: { help: { Component: '/admin/HelpView', path: '/help' } },
+    },
+    livePreview: {
+      breakpoints: [
+        { label: 'Phone', name: 'mobile', width: 390, height: 844 },
+        { label: 'Tablet', name: 'tablet', width: 820, height: 1180 },
+        { label: 'Computer', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
   },
   collections: [Pages, Posts, Pillars, FAQs, Team, Media, Submissions, Users],
   globals: [ContactSettings, Header, Footer, Donation, SEO],
