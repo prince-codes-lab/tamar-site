@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -13,6 +14,7 @@ import { Pillars } from './collections/Pillars'
 import { FAQs } from './collections/FAQs'
 import { Team } from './collections/Team'
 import { Posts } from './collections/Posts'
+import { Submissions } from './collections/Submissions'
 import { ContactSettings } from './globals/ContactSettings'
 import { Header } from './globals/Header'
 import { Footer } from './globals/Footer'
@@ -30,9 +32,23 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Pages, Posts, Pillars, FAQs, Team, Media, Users],
+  collections: [Pages, Posts, Pillars, FAQs, Team, Media, Submissions, Users],
   globals: [ContactSettings, Header, Footer, Donation, SEO],
   editor: lexicalEditor(),
+  // SMTP in production; without SMTP_HOST emails are printed to the console (dev/test).
+  ...(process.env.SMTP_HOST
+    ? {
+        email: nodemailerAdapter({
+          defaultFromAddress: process.env.EMAIL_FROM || 'no-reply@example.org',
+          defaultFromName: 'Dear Tamar website',
+          transportOptions: {
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT || 587),
+            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+          },
+        }),
+      }
+    : {}),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

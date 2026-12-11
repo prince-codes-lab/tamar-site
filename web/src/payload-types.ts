@@ -73,6 +73,7 @@ export interface Config {
     faqs: Faq;
     team: Team;
     media: Media;
+    submissions: Submission;
     users: User;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -88,6 +89,7 @@ export interface Config {
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -672,6 +674,35 @@ export interface Team {
   createdAt: string;
 }
 /**
+ * Messages from the website. Please treat every message with care: reply in the way the person chose, and check whether it is safe to leave a message.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions".
+ */
+export interface Submission {
+  id: number;
+  /**
+   * A short reference, so names never appear in lists.
+   */
+  reference?: string | null;
+  status: 'new' | 'in-progress' | 'closed';
+  formType: 'survivor' | 'volunteer' | 'partner' | 'general';
+  name?: string | null;
+  contactMethod?: ('whatsapp' | 'phone' | 'email') | null;
+  contactValue?: string | null;
+  safeToLeaveMessage?: ('yes' | 'no' | 'sometimes') | null;
+  safeTimes?: string | null;
+  organisation?: string | null;
+  message?: string | null;
+  /**
+   * Only visible to Admins and Caseworkers.
+   */
+  notes?: string | null;
+  clientToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * People who can log in to this portal.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -846,6 +877,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'submissions';
+        value: number | Submission;
       } | null)
     | ({
         relationTo: 'users';
@@ -1189,6 +1224,26 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions_select".
+ */
+export interface SubmissionsSelect<T extends boolean = true> {
+  reference?: T;
+  status?: T;
+  formType?: T;
+  name?: T;
+  contactMethod?: T;
+  contactValue?: T;
+  safeToLeaveMessage?: T;
+  safeTimes?: T;
+  organisation?: T;
+  message?: T;
+  notes?: T;
+  clientToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
