@@ -66,8 +66,9 @@ The e2e tests use the **dev** database. They expect it to be seeded and log in a
 4. **Environment variables:** add the remaining variables from the table above for Production (and Preview, if you use it).
 5. **Deploy.** Then run the seed once against production from your machine. Point `DATABASE_URI` at Neon and set `BLOB_READ_WRITE_TOKEN`:
    ```bash
-   npm run seed
+   npm run seed:prod
    ```
+   Use `seed:prod`, not `seed`, against production. The development seed lets Payload push schema changes and leaves a "dev" marker that blocks `payload migrate` during deploys.
 6. **Hand over:**
    - Log in at `/admin` with the seed admin and change its password.
    - Invite the team from **Staff accounts**.

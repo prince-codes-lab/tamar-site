@@ -19,6 +19,7 @@
         "ci": "payload migrate && npm run build",
         "test:unit": "vitest run --project unit",
         "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/run.ts",
+        "seed:prod": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation payload run src/seed/run.ts",
         "db:test": "docker compose -f docker-compose.test.yml up -d db-test",
         "db:dev": "docker compose -f docker-compose.test.yml up -d db-dev"
     },
