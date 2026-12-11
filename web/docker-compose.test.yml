@@ -1,0 +1,23 @@
+services:
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dear_tamar_test
+    ports:
+      - '54329:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+  db-dev:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dear_tamar
+    ports:
+      - '54328:5432'
+    volumes:
+      - dear_tamar_dev:/var/lib/postgresql/data
+volumes:
+  dear_tamar_dev:
