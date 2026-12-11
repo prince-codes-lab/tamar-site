@@ -472,8 +472,14 @@ export interface Page {
    * How this page appears in Google and when shared. Leave empty to use the defaults.
    */
   meta?: {
+    /**
+     * The title in the browser tab and on Google. "· Dear Tamar" is added for you.
+     */
     title?: string | null;
     description?: string | null;
+    /**
+     * The picture shown when this page is shared.
+     */
     image?: (number | null) | Media;
   };
   updatedAt: string;

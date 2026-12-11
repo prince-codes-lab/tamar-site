@@ -14,11 +14,12 @@ export function SiteHeader({ header }: { header: Header }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 md:pr-56">
         <Link href="/" className="shrink-0" aria-label="Dear Tamar — home">
           <Image
-            src="/brand/dear-tamar-logo-horizontal.svg"
+            src="/brand/dear-tamar-logo-horizontal.webp"
             alt="Dear Tamar — home"
-            width={999}
-            height={319}
+            width={451}
+            height={144}
             priority
+            unoptimized // already a tiny pre-rendered WebP; the detailed SVG was slow to draw on phones
             className="h-11 w-auto md:h-12"
           />
         </Link>

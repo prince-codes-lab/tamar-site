@@ -3,7 +3,7 @@ import { readPublishedOrStaff, staffOnly } from '@/access/roles'
 import { formatSlugHook } from '@/lib/slug'
 import { revalidatePost } from '@/lib/revalidate'
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+import { siteUrl } from '@/lib/siteUrl'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',

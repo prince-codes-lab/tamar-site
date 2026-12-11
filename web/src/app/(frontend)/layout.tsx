@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
 import { QuickExit } from '@/components/QuickExit'
 import { SkipLink } from '@/components/SkipLink'
+import { siteUrl } from '@/lib/siteUrl'
 
 // Self-hosted at build time by next/font: no runtime requests to Google (privacy).
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', display: 'swap' })
@@ -21,10 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
     'Dear Tamar supports survivors of sexual violence, whoever you are, toward healing and wholeness — body, mind and spirit.'
   const shareImage = seo?.shareImage?.sizes?.og?.url || seo?.shareImage?.url
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+    metadataBase: new URL(siteUrl()),
     title: { default: siteTitle, template: `%s · ${siteTitle}` },
     description,
-    openGraph: { siteName: siteTitle, type: 'website', ...(shareImage ? { images: [shareImage] } : {}) },
+    // The share image chosen in Search settings wins; otherwise the branded default.
+    openGraph: { siteName: siteTitle, type: 'website', images: [shareImage || '/brand/og-default.png'] },
     // A survivor's visit should not be advertised: no referrer leaks to other sites.
     referrer: 'no-referrer',
   }

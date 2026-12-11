@@ -4,7 +4,8 @@ import { allBlocks } from '@/blocks'
 import { formatSlugHook, validateSlug } from '@/lib/slug'
 import { revalidatePage, revalidatePageDelete } from '@/lib/revalidate'
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+import { siteUrl } from '@/lib/siteUrl'
+
 const pagePath = (slug?: string | null) => (!slug || slug === 'home' ? '/' : `/${slug}`)
 
 export const Pages: CollectionConfig = {
@@ -56,9 +57,18 @@ export const Pages: CollectionConfig = {
       label: 'Search & sharing (optional)',
       admin: { description: 'How this page appears in Google and when shared. Leave empty to use the defaults.' },
       fields: [
-        { name: 'title', type: 'text' },
+        {
+          name: 'title',
+          type: 'text',
+          admin: { description: 'The title in the browser tab and on Google. "· Dear Tamar" is added for you.' },
+        },
         { name: 'description', type: 'textarea' },
-        { name: 'image', type: 'upload', relationTo: 'media' },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { description: 'The picture shown when this page is shared.' },
+        },
       ],
     },
   ],

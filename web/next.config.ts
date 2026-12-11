@@ -26,4 +26,21 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+const config = withPayload(nextConfig, { devBundleServerPackages: false })
+
+// withPayload asks every page for a colour-scheme client hint with Critical-CH, which makes a
+// browser's first visit load the page twice. Only the portal uses that hint, so keep it there.
+const payloadHeaders = config.headers
+config.poweredByHeader = false
+config.headers = async () =>
+  ((await payloadHeaders?.()) ?? []).map((rule) =>
+    rule.source === '/:path*' && rule.headers.some((h) => h.key === 'Critical-CH')
+      ? {
+          ...rule,
+          source: '/admin/:path*',
+          headers: rule.headers.filter((h) => h.key.toLowerCase() !== 'x-powered-by'),
+        }
+      : rule,
+  )
+
+export default config

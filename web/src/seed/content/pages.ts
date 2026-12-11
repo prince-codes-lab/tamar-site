@@ -10,7 +10,7 @@ export const pages = [
   {
     title: 'Home',
     slug: 'home',
-    meta: { title: 'Dear Tamar — you are not alone' },
+    meta: { title: 'You are not alone' },
     layout: [
       {
         blockType: 'hero',

@@ -15,10 +15,11 @@ export function SiteFooter({ footer, contact }: { footer: Footer; contact: Conta
       <div className="mx-auto grid max-w-6xl gap-12 px-6 pt-20 pb-28 md:grid-cols-[1.3fr_1fr_1fr] md:pb-16">
         <div>
           <Image
-            src="/brand/dear-tamar-logo-stacked-on-navy.svg"
+            src="/brand/dear-tamar-logo-stacked-on-navy.webp"
             alt="Dear Tamar"
-            width={232}
-            height={168}
+            width={399}
+            height={288}
+            unoptimized
             className="h-24 w-auto"
           />
           {footer.blurb && <p className="mt-6 max-w-sm text-white/85">{footer.blurb}</p>}
